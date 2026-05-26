@@ -1,0 +1,27 @@
+# Fly.io app config. Run `fly launch --no-deploy` once to claim the app name
+# (it will overwrite this file — restore from git after), then `fly deploy`.
+
+app = "smokescreen"
+primary_region = "ams"   # Amsterdam — pick the region closest to you / your players
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0  # set to 1 once you have players to avoid cold starts
+  processes = ["app"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  cpus = 1
+
+[env]
+  RUST_LOG = "info,actix_web=info,smokescreen_server=debug"
+
+# Secrets (NOT set here — use `fly secrets set DATABASE_URL=...`):
+#   DATABASE_URL  Neon Postgres connection string (use the pooled `-pooler` host).

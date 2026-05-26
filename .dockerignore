@@ -1,0 +1,15 @@
+.git
+.gitignore
+README.md
+CLAUDE.md
+**/target
+**/node_modules
+**/.svelte-kit
+web/build
+.shuttle
+**/Secrets*.toml
+.env
+.env.*
+.vscode
+.idea
+*.log

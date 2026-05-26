@@ -141,3 +141,16 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Rust / Cargo
+server/target/
+**/*.rs.bk
+
+# SvelteKit build output
+web/build/
+
+# Shuttle local state + secrets
+.shuttle/
+**/Secrets*.toml
+!**/Secrets.example.toml
+
