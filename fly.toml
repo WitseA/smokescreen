@@ -1,27 +1,28 @@
-# Fly.io app config. Run `fly launch --no-deploy` once to claim the app name
-# (it will overwrite this file — restore from git after), then `fly deploy`.
+# fly.toml app configuration file generated for smokescreen-russet-meadow-4954 on 2026-05-26T17:45:47+02:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
 
-app = "smokescreen"
-primary_region = "ams"   # Amsterdam — pick the region closest to you / your players
+app = 'smokescreen-russet-meadow-4954'
+primary_region = 'ams'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
+
+[env]
+  RUST_LOG = 'info,actix_web=info,smokescreen_server=debug'
 
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
-  min_machines_running = 0  # set to 1 once you have players to avoid cold starts
-  processes = ["app"]
+  min_machines_running = 0
+  processes = ['app']
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "256mb"
+  size = 'shared-cpu-1x'
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
-
-[env]
-  RUST_LOG = "info,actix_web=info,smokescreen_server=debug"
-
-# Secrets (NOT set here — use `fly secrets set DATABASE_URL=...`):
-#   DATABASE_URL  Neon Postgres connection string (use the pooled `-pooler` host).
+  memory_mb = 256

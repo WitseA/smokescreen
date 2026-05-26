@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smokescreen — Theme Gallery</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', system-ui, sans-serif;
+    background: #0a0a0b;
+    color: #f5f5f4;
+    min-height: 100vh;
+    padding: 40px 24px 60px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .sub { text-align: center; color: #888; font-size: 0.9rem; margin-bottom: 36px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  a.card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid #2a2a30;
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    background: #141416;
+  }
+  a.card:hover { transform: translateY(-3px); border-color: #888; }
+  .swatch { height: 200px; position: relative; }
+  .meta { padding: 16px 18px 18px; }
+  .meta h2 { font-size: 1.1rem; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .meta p { color: #aaa; font-size: 0.88rem; line-height: 1.4; }
+  .tag { display: inline-block; margin-top: 10px; font-size: 0.7rem; color: #888; letter-spacing: 0.2em; text-transform: uppercase; }
+
+  /* Swatches */
+  .sw-speakeasy {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(168,58,58,0.3), transparent 60%),
+      linear-gradient(180deg, #0d2027, #081519);
+  }
+  .sw-speakeasy::before {
+    content: 'SMOKE&SCREEN';
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #c9a961; font-family: serif; font-size: 1.6rem; letter-spacing: 0.05em;
+  }
+  .sw-riso {
+    background: #f1e7c8;
+    position: relative;
+  }
+  .sw-riso::before {
+    content: 'SMOKE\ASCREEN';
+    white-space: pre;
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #181612;
+    font-family: 'Arial Black', sans-serif;
+    font-weight: 900;
+    font-size: 2.2rem;
+    line-height: 0.9;
+    text-shadow: 3px 3px 0 #e0383a, -2px 2px 0 #1d4ed8;
+  }
+  .sw-static {
+    background: #050507;
+    position: relative;
+  }
+  .sw-static::before {
+    content: 'smokescreen_';
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #e8e8f0; font-family: monospace; font-size: 1.3rem;
+    text-shadow: 2px 0 #ff007a, -2px 0 #00fff0;
+  }
+  .sw-static::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,0.3) 3px, rgba(0,0,0,0.3) 4px);
+  }
+  .sw-dossier {
+    background: #ede4ce;
+    position: relative;
+  }
+  .sw-dossier::before {
+    content: 'Smoke&screen';
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #1c1812; font-family: 'Times New Roman', serif; font-weight: 900; font-size: 2rem;
+  }
+  .sw-dossier::after {
+    content: 'CONFIDENTIAL';
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    color: #6b1417; font-family: monospace; font-size: 0.7rem; letter-spacing: 0.3em;
+    border: 2px solid #6b1417; padding: 4px 10px;
+    transform: translateX(-50%) rotate(-3deg);
+  }
+</style>
+</head>
+<body>
+  <h1>Theme Gallery</h1>
+  <p class="sub">Tap any thumbnail to view the full design. Then tell me which one to apply.</p>
+  <div class="grid">
+    <a class="card" href="/themes/speakeasy.html">
+      <div class="swatch sw-speakeasy"></div>
+      <div class="meta">
+        <h2>Speakeasy</h2>
+        <p>Art Deco noir. Gold on deep teal. Cinzel + Italiana serif. Subtle sunburst, jewel corners, "the password is…" atmosphere.</p>
+        <span class="tag">DARK · REFINED · GEOMETRIC</span>
+      </div>
+    </a>
+    <a class="card" href="/themes/riso.html">
+      <div class="swatch sw-riso"></div>
+      <div class="meta">
+        <h2>Riso</h2>
+        <p>Risograph print zine. Cream paper, crimson + cobalt + mustard, hard shadows, halftone, deliberate misregistration. Loud and joyful.</p>
+        <span class="tag">LIGHT · PUNK · PRINT</span>
+      </div>
+    </a>
+    <a class="card" href="/themes/static.html">
+      <div class="swatch sw-static"></div>
+      <div class="meta">
+        <h2>Static</h2>
+        <p>Cyberpunk CRT terminal. Cyan + magenta chromatic aberration on near-black. Scanlines, boot log, glitch text. Trust nothing.</p>
+        <span class="tag">DARK · DIGITAL · GLITCH</span>
+      </div>
+    </a>
+    <a class="card" href="/themes/dossier.html">
+      <div class="swatch sw-dossier"></div>
+      <div class="meta">
+        <h2>Dossier</h2>
+        <p>Leaked classified document. Cream paper, oxblood accents, drop caps, redacted bars, typewriter stamps. Editorial mystery.</p>
+        <span class="tag">LIGHT · EDITORIAL · TYPEWRITER</span>
+      </div>
+    </a>
+  </div>
+</body>
+</html>

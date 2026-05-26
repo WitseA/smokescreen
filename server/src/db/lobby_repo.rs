@@ -45,10 +45,10 @@ pub async fn create(
         .await;
 
         match result {
-            Ok(row) => {
-                add_player(pool, row.id, host_nickname).await?;
-                return Ok(row);
-            }
+            // Host is NOT pre-inserted into lobby_players — they join via WebSocket
+            // like every other player, which keeps the roster table reflecting who's
+            // currently connected.
+            Ok(row) => return Ok(row),
             Err(sqlx::Error::Database(db_err)) if is_unique_violation(&*db_err) => continue,
             Err(e) => return Err(AppError::Db(e)),
         }

@@ -38,8 +38,13 @@ async fn ws_index(
 
     let lobby_row = lobby_repo::find_by_code(pool.get_ref(), &normalized).await?;
 
-    // Reserve a roster slot in Postgres. May fail with LobbyFull / NicknameTaken.
-    lobby_repo::add_player(pool.get_ref(), lobby_row.id, &nickname).await?;
+    // Reserve a roster slot. NicknameTaken is tolerated here so a refresh /
+    // racing reconnect doesn't kick the player out — proper session identity
+    // (cookie-based seat) is on the roadmap.
+    match lobby_repo::add_player(pool.get_ref(), lobby_row.id, &nickname).await {
+        Ok(()) | Err(AppError::NicknameTaken) => {}
+        Err(e) => return Err(e),
+    }
 
     let lobby_addr = manager
         .send(GetOrSpawn {

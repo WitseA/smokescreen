@@ -9,7 +9,7 @@ COPY web/ .
 RUN npm run build
 
 # ---------- Stage 2: build the Rust server ----------
-FROM rust:1.83-slim-bookworm AS server-build
+FROM rust:1.85-slim-bookworm AS server-build
 WORKDIR /server
 
 # System deps for native crates (openssl is pulled in by some transitive deps, pkg-config keeps build scripts happy).

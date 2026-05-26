@@ -4,7 +4,7 @@ mod games;
 mod lobby;
 mod routes;
 
-use std::env;
+use std::{env, path::Path};
 
 use actix::Actor;
 use actix_files::{Files, NamedFile};
@@ -45,19 +45,31 @@ async fn main() -> anyhow::Result<()> {
 
     let manager = LobbyManager::new().start();
 
-    tracing::info!(%bind, port, "smokescreen listening");
+    let serve_static = Path::new(&web_build_dir).is_dir();
+    if !serve_static {
+        tracing::warn!(
+            web_build_dir = %web_build_dir,
+            "web build not found — running API-only (use `npm run dev` for the frontend in development, or `npm run build` for production)",
+        );
+    }
+
+    tracing::info!(%bind, port, serve_static, "smokescreen listening");
 
     HttpServer::new(move || {
-        App::new()
+        let mut app = App::new()
             .app_data(web::Data::new(pool.clone()))
             .app_data(web::Data::new(manager.clone()))
             .service(routes::lobby::scope())
-            .service(routes::ws::scope())
-            .service(
+            .service(routes::ws::scope());
+
+        if serve_static {
+            app = app.service(
                 Files::new("/", web_build_dir.clone())
                     .index_file("index.html")
                     .default_handler(web::to(spa_fallback)),
-            )
+            );
+        }
+        app
     })
     .bind((bind.as_str(), port))?
     .run()

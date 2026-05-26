@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SMOKESCREEN // STATIC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=VT323&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #050507;
+    --bg-dim: #0a0a10;
+    --cyan: #00fff0;
+    --magenta: #ff007a;
+    --green: #00ff88;
+    --text: #e8e8f0;
+    --text-dim: #6a6a78;
+    --line: rgba(0, 255, 240, 0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* CRT scanlines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.18) 3px,
+      rgba(0, 0, 0, 0.18) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+    mix-blend-mode: multiply;
+  }
+  /* CRT vignette + glow */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0, 255, 240, 0.06), transparent 70%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 99;
+  }
+  /* Grid background */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask: radial-gradient(ellipse 80% 60% at 50% 40%, black, transparent 80%);
+    -webkit-mask: radial-gradient(ellipse 80% 60% at 50% 40%, black, transparent 80%);
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .frame {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 20px 60px;
+  }
+
+  /* Top status bar */
+  .terminal-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    color: var(--cyan);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+  .terminal-bar .lhs::before { content: '◉ '; color: var(--magenta); animation: blink 1.5s infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+  .terminal-bar .rhs { color: var(--text-dim); }
+
+  /* Boot lines */
+  .boot {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .boot .ok { color: var(--green); }
+  .boot .warn { color: var(--magenta); }
+  .boot .line { opacity: 0; animation: type 0.001s linear forwards; }
+  .boot .line:nth-child(1) { animation-delay: 0.1s; }
+  .boot .line:nth-child(2) { animation-delay: 0.2s; }
+  .boot .line:nth-child(3) { animation-delay: 0.35s; }
+  .boot .line:nth-child(4) { animation-delay: 0.55s; }
+  @keyframes type { to { opacity: 1; } }
+
+  /* Hero */
+  .hero {
+    padding: 36px 0 28px;
+    position: relative;
+  }
+  .title {
+    font-family: 'Major Mono Display', monospace;
+    font-size: clamp(3rem, 12vw, 5.6rem);
+    line-height: 0.95;
+    margin: 0;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    position: relative;
+    text-shadow:
+      2px 0 var(--magenta),
+      -2px 0 var(--cyan);
+    animation: chroma 5s ease-in-out infinite;
+  }
+  @keyframes chroma {
+    0%, 100% { text-shadow: 2px 0 var(--magenta), -2px 0 var(--cyan); }
+    50%      { text-shadow: 3px 0 var(--magenta), -3px 0 var(--cyan); }
+  }
+  .title::after {
+    content: '_';
+    color: var(--cyan);
+    animation: blink 1s infinite;
+    margin-left: 0.1em;
+  }
+  .tagline {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--cyan);
+    margin: 12px 0 0;
+    letter-spacing: 0.04em;
+  }
+  .tagline span { color: var(--magenta); }
+
+  /* Terminal card */
+  .card {
+    margin-top: 36px;
+    border: 1px solid var(--cyan);
+    background: rgba(0, 255, 240, 0.025);
+    padding: 22px 22px 18px;
+    box-shadow: 0 0 0 1px rgba(0,255,240,0.06), 0 0 28px -8px rgba(0,255,240,0.25);
+    position: relative;
+  }
+  .card-title {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    background: var(--bg);
+    padding: 0 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  .prompt {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+  .prompt::before { content: '> '; color: var(--cyan); }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    background: var(--cyan);
+    color: var(--bg);
+    border: 1px solid var(--cyan);
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 20px;
+  }
+  .btn-primary::before { content: '['; }
+  .btn-primary::after { content: ']'; }
+  .btn-primary:hover {
+    background: var(--magenta);
+    color: var(--bg);
+    border-color: var(--magenta);
+    box-shadow: 0 0 24px -4px var(--magenta);
+  }
+
+  .code-row {
+    display: flex;
+    gap: 8px;
+  }
+  .code-row .lbl {
+    align-self: center;
+    color: var(--magenta);
+    font-size: 0.85rem;
+  }
+  .code-row input {
+    flex: 1;
+    background: var(--bg-dim);
+    border: 1px solid var(--line);
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.2rem;
+    letter-spacing: 0.4em;
+    padding: 12px 14px;
+    text-transform: uppercase;
+  }
+  .code-row input::placeholder { color: var(--text-dim); }
+  .code-row input:focus { outline: none; border-color: var(--magenta); box-shadow: 0 0 0 1px var(--magenta); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 0 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-ghost:hover { background: var(--cyan); color: var(--bg); }
+
+  /* Games */
+  .section-head {
+    margin-top: 48px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--cyan);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+  }
+  .section-head h2 { margin: 0; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.3em; }
+  .section-head .count { color: var(--magenta); }
+
+  .games {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .game {
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 14px 16px;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .game:hover { border-color: var(--cyan); background: rgba(0, 255, 240, 0.04); }
+  .game-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .game h3 {
+    font-family: 'Major Mono Display', monospace;
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .game .id {
+    font-size: 0.65rem;
+    color: var(--magenta);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .game p { margin: 4px 0 0; font-size: 0.78rem; color: var(--text-dim); }
+  .game .meta {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .game .meta .ok { color: var(--green); }
+
+  footer {
+    margin-top: 50px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    display: flex;
+    justify-content: space-between;
+  }
+  footer .magenta { color: var(--magenta); }
+
+  /* Switcher */
+  .switcher {
+    position: fixed; top: 12px; right: 12px; z-index: 101;
+    background: var(--bg-dim);
+    border: 1px solid var(--cyan);
+    padding: 6px 10px;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .switcher a { color: var(--text-dim); text-decoration: none; margin-left: 10px; }
+  .switcher a:hover { color: var(--magenta); }
+</style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <nav class="switcher">
+    THEME://STATIC
+    <a href="/themes/speakeasy.html">SPEAKEASY</a>
+    <a href="/themes/riso.html">RISO</a>
+    <a href="/themes/dossier.html">DOSSIER</a>
+  </nav>
+
+  <div class="frame">
+    <header class="terminal-bar">
+      <span class="lhs">UPLINK · STABLE</span>
+      <span class="rhs">SMOKESCREEN ╱ NODE 0x4F7A</span>
+    </header>
+
+    <div class="boot">
+      <div class="line"><span class="ok">[ OK ]</span> handshake :: 200ms</div>
+      <div class="line"><span class="ok">[ OK ]</span> roster :: 0/10 seated</div>
+      <div class="line"><span class="warn">[ ?? ]</span> trust :: cannot verify</div>
+      <div class="line">readyz: awaiting input_</div>
+    </div>
+
+    <section class="hero">
+      <h1 class="title">smokescreen</h1>
+      <p class="tagline">// lie. <span>bluff.</span> win.</p>
+    </section>
+
+    <section class="card">
+      <span class="card-title">SESSION</span>
+      <p class="prompt">spin up a new room. you become host. you also become a target.</p>
+      <button class="btn-primary">CREATE LOBBY</button>
+      <p class="prompt">have a code? infiltrate an existing room.</p>
+      <div class="code-row">
+        <span class="lbl">›</span>
+        <input type="text" maxlength="6" placeholder="X X X X X X" />
+        <button class="btn-ghost">JACK&nbsp;IN</button>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>// GAMES</h2>
+      <span class="count">[3]</span>
+    </div>
+    <div class="games">
+      <article class="game">
+        <div class="game-head"><h3>secret hitler</h3><span class="id">/g/01</span></div>
+        <p>Fascists in disguise. Liberals scrambling. One wrong vote ends it.</p>
+        <div class="meta"><span>5–10 nodes</span><span class="ok">runtime: pending</span></div>
+      </article>
+      <article class="game">
+        <div class="game-head"><h3>wavelength</h3><span class="id">/g/02</span></div>
+        <p>Read the team. Calibrate. Land the needle.</p>
+        <div class="meta"><span>3–10 nodes</span><span class="ok">runtime: pending</span></div>
+      </article>
+      <article class="game">
+        <div class="game-head"><h3>impostor</h3><span class="id">/g/03</span></div>
+        <p>One signal is bad. Find it before it propagates.</p>
+        <div class="meta"><span>4–10 nodes</span><span class="ok">runtime: pending</span></div>
+      </article>
+    </div>
+
+    <footer>
+      <span>EOF</span>
+      <span class="magenta">TRUST: ░░░░ 12%</span>
+      <span>↵ ready</span>
+    </footer>
+  </div>
+</body>
+</html>

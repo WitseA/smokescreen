@@ -28,9 +28,7 @@
     }
   });
 
-  onDestroy(() => {
-    client?.close();
-  });
+  onDestroy(() => client?.close());
 
   async function join() {
     const trimmed = nicknameInput.trim();
@@ -46,12 +44,8 @@
       onEvent(event) {
         if (event.type === 'roster') players = event.players;
       },
-      onClose() {
-        joined = false;
-      },
-      onError() {
-        error = 'Connection lost';
-      }
+      onClose() { joined = false; },
+      onError() { error = 'Connection lost'; }
     });
     client.connect();
     joined = true;
@@ -63,31 +57,39 @@
     joined = false;
     goto('/');
   }
+
+  function gameTitle(t: string): string {
+    return t.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
 </script>
 
 <section class="page container">
   {#if error && !lobby}
-    <h1 class="display">Lobby not found</h1>
-    <p class="muted">{error}</p>
-    <Button href="/" variant="ghost">Back home</Button>
+    <div class="not-found">
+      <span class="kicker">★ NO ENTRY ★</span>
+      <h1 class="display title">Lobby not&nbsp;found</h1>
+      <p class="muted">{error}</p>
+      <Button href="/" variant="primary">Back home</Button>
+    </div>
   {:else if !lobby}
-    <p class="muted">Loading…</p>
+    <p class="loading">Loading…</p>
   {:else}
-    <header class="lobby-header">
-      <div>
-        <h1 class="display">Lobby</h1>
-        <p class="muted">Game · {lobby.game_type.replace('_', ' ')}</p>
+    <header class="lobby-head">
+      <div class="lobby-meta">
+        <span class="kicker">★ NOW PLAYING ★</span>
+        <h1 class="display title">{gameTitle(lobby.game_type)}</h1>
+        <p class="muted">Hosted by {lobby.host_nickname}</p>
       </div>
       <div class="code-box" aria-label="Lobby code">
-        <span class="label">Code</span>
-        <span class="value">{lobby.code}</span>
+        <span class="code-label">CODE</span>
+        <span class="code-value">{lobby.code}</span>
       </div>
     </header>
 
     {#if !joined}
-      <form class="join-form" on:submit|preventDefault={join}>
-        <label>
-          <span>Your nickname</span>
+      <form class="join-form" on:submit|preventDefault={join} novalidate>
+        <label class="field">
+          <span class="field-label">Your nickname</span>
           <input bind:value={nicknameInput} maxlength="24" required placeholder="e.g. Ash" />
         </label>
         {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -95,19 +97,20 @@
       </form>
     {:else}
       <section class="roster">
-        <header>
+        <header class="roster-head">
           <h2 class="display">Players</h2>
-          <span class="muted">{players.length} / {lobby.max_players}</span>
+          <span class="badge">{players.length} / {lobby.max_players}</span>
         </header>
-        <ul>
-          {#each players as p}
+        <ol class="roster-list">
+          {#each players as p, i}
             <li>
-              <span class="dot" aria-hidden="true" />
-              <span>{p}</span>
-              {#if p === lobby.host_nickname}<span class="host-tag">host</span>{/if}
+              <span class="seat">{String(i + 1).padStart(2, '0')}</span>
+              <span class="name">{p}</span>
+              {#if p === lobby.host_nickname}<span class="tag">HOST</span>{/if}
+              {#if p === nickname}<span class="tag you">YOU</span>{/if}
             </li>
           {/each}
-        </ul>
+        </ol>
         {#if error}<p class="error" role="alert">{error}</p>{/if}
 
         <div class="actions">
@@ -121,128 +124,206 @@
 
 <style>
   .page {
-    padding: 24px 20px 40px;
-    max-width: 520px;
+    padding-top: 12px;
+    padding-bottom: 40px;
+    max-width: 560px;
   }
 
-  .lobby-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .lobby-header h1 {
-    margin: 0;
-    font-size: 1.8rem;
-  }
-  .lobby-header p {
-    margin: 2px 0 0;
-    text-transform: capitalize;
-  }
-
-  .code-box {
-    background: var(--bg-elev);
-    border: 1px solid var(--ember-soft);
-    border-radius: var(--radius);
-    padding: 8px 14px;
-    text-align: center;
-  }
-  .code-box .label {
-    display: block;
+  .kicker {
+    display: inline-block;
+    background: var(--riso-yellow);
+    color: var(--ink);
+    padding: 3px 10px;
+    font-family: var(--font-display);
     font-size: 0.7rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--text-mute);
-  }
-  .code-box .value {
-    font-family: 'JetBrains Mono', 'Menlo', monospace;
-    font-size: 1.4rem;
-    letter-spacing: 0.25em;
-    color: var(--ember-glow);
+    transform: rotate(-1.4deg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
   }
 
-  .join-form {
+  .title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+    margin: 0 0 6px;
+    line-height: 0.95;
+    text-shadow: 3px 3px 0 var(--riso-red), -2px 2px 0 var(--riso-blue);
+  }
+
+  .muted { color: var(--ink-mute); margin: 0; }
+
+  .loading {
+    text-align: center;
+    color: var(--ink-mute);
+    padding: 40px 0;
+    font-family: var(--font-body);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .not-found { padding: 16px 0; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+  .not-found .muted { margin-bottom: 4px; }
+
+  /* Header layout: meta on top, code-box below — stacks naturally on mobile, side-by-side on wider */
+  .lobby-head {
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  .join-form label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .join-form span {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-    color: var(--text-dim);
-  }
-  .join-form input {
-    background: var(--bg-elev);
-    border: 1px solid var(--smoke);
-    border-radius: var(--radius);
-    color: var(--text);
-    padding: 14px 16px;
-    font-size: 1rem;
-    min-height: 48px;
-  }
-  .join-form input:focus {
-    outline: none;
-    border-color: var(--ember);
-    box-shadow: 0 0 0 4px var(--ember-soft);
+    margin-bottom: 22px;
   }
 
-  .roster header {
+  .code-box {
+    align-self: flex-start;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 14px;
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+    transform: rotate(-1deg);
+  }
+  .code-label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.62rem;
+    color: var(--riso-yellow);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+  .code-value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    letter-spacing: 0.18em;
+    color: var(--paper);
+    line-height: 1;
+  }
+
+  /* Join form */
+  .join-form { display: flex; flex-direction: column; gap: 14px; }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field-label {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+  }
+  .field input {
+    background: var(--paper-warm);
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    padding: 12px 14px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    min-height: 52px;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.15s, transform 0.12s, box-shadow 0.12s;
+  }
+  .field input:focus {
+    outline: none;
+    background: var(--riso-yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow);
+  }
+
+  /* Roster */
+  .roster-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 12px;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
   }
-  .roster h2 {
-    margin: 0;
+  .roster-head h2 {
+    font-family: var(--font-display);
     font-size: 1.4rem;
+    margin: 0;
+    text-transform: uppercase;
   }
-  .roster ul {
+  .badge {
+    background: var(--ink);
+    color: var(--riso-yellow);
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .roster-list {
     list-style: none;
     padding: 0;
-    margin: 0 0 20px;
+    margin: 0 0 22px;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    counter-reset: seat;
   }
-  .roster li {
-    display: flex;
-    align-items: center;
+  .roster-list li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     gap: 12px;
-    background: var(--bg-elev);
-    border: 1px solid var(--smoke);
-    border-radius: var(--radius);
-    padding: 12px 14px;
+    align-items: center;
+    background: var(--paper-deep);
+    border: 3px solid var(--ink);
+    padding: 10px 14px;
+    box-shadow: var(--shadow-sm);
   }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--ember-glow);
-    box-shadow: 0 0 8px var(--ember-soft);
+  .seat {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    color: var(--riso-red);
   }
-  .host-tag {
-    margin-left: auto;
-    font-size: 0.7rem;
+  .name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--text-mute);
+    letter-spacing: -0.005em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+  .tag {
+    font-family: var(--font-body);
+    font-size: 0.6rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2px 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .tag.you { background: var(--riso-blue); }
 
   .actions {
     display: flex;
+    flex-direction: column;
     gap: 10px;
-    flex-wrap: wrap;
   }
 
   .error {
-    color: var(--ember-glow);
+    color: var(--paper);
+    background: var(--riso-red);
+    border: 3px solid var(--ink);
+    padding: 8px 12px;
     margin: 0;
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (min-width: 500px) {
+    .lobby-head {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .code-value { font-size: 1.8rem; }
+    .roster-list li { padding: 12px 16px; }
+    .name { font-size: 1.15rem; }
+    .actions { flex-direction: row; flex-wrap: wrap; }
+    .actions :global(.btn) { flex: 1 1 auto; }
   }
 </style>

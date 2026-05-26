@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Smokescreen — Speakeasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Italiana&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d2027;
+    --bg-deep: #081519;
+    --gold: #c9a961;
+    --gold-bright: #e6c97d;
+    --ember: #a83a3a;
+    --ivory: #ede4cc;
+    --ivory-dim: #b8ad8e;
+    --rule: rgba(201, 169, 97, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100vh; }
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--ivory);
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(168, 58, 58, 0.18), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(201, 169, 97, 0.10), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* Art Deco sunburst ornament behind hero */
+  .sunburst {
+    position: absolute;
+    top: -240px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 900px;
+    pointer-events: none;
+    opacity: 0.18;
+    z-index: 0;
+  }
+  .sunburst::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg, var(--gold) 1deg, transparent 2deg,
+      transparent 14deg, var(--gold) 15deg, transparent 16deg,
+      transparent 28deg, var(--gold) 29deg, transparent 30deg,
+      transparent 42deg, var(--gold) 43deg, transparent 44deg,
+      transparent 56deg, var(--gold) 57deg, transparent 58deg,
+      transparent 70deg, var(--gold) 71deg, transparent 72deg,
+      transparent 84deg, var(--gold) 85deg, transparent 86deg,
+      transparent 98deg, var(--gold) 99deg, transparent 100deg,
+      transparent 112deg, var(--gold) 113deg, transparent 114deg,
+      transparent 126deg, var(--gold) 127deg, transparent 128deg,
+      transparent 140deg, var(--gold) 141deg, transparent 142deg,
+      transparent 154deg, var(--gold) 155deg, transparent 156deg,
+      transparent 168deg, var(--gold) 169deg, transparent 170deg,
+      transparent 360deg
+    );
+    mask: radial-gradient(circle, transparent 35%, black 60%, transparent 100%);
+    -webkit-mask: radial-gradient(circle, transparent 35%, black 60%, transparent 100%);
+    animation: rotate 240s linear infinite;
+  }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+  @keyframes shimmer { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.28; } }
+
+  .frame {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 32px;
+  }
+  .topbar .mark {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+  }
+  .topbar .menu {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--ivory-dim);
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+  .pre-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.55em;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .pre-title::before, .pre-title::after {
+    content: '◆';
+    margin: 0 16px;
+    color: var(--ember);
+  }
+  .title {
+    font-family: 'Italiana', serif;
+    font-size: clamp(3.4rem, 13vw, 5.6rem);
+    line-height: 0.95;
+    margin: 0;
+    color: var(--ivory);
+    letter-spacing: 0.04em;
+  }
+  .title .amp {
+    display: inline-block;
+    margin: 0 0.1em;
+    color: var(--ember);
+    font-style: italic;
+    transform: translateY(0.1em);
+  }
+  .tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--ivory-dim);
+    margin: 18px 0 2px;
+    letter-spacing: 0.06em;
+  }
+  .underline {
+    margin: 24px auto 0;
+    width: 120px;
+    height: 1px;
+    background: var(--gold);
+    position: relative;
+  }
+  .underline::before, .underline::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .underline::before { left: -12px; }
+  .underline::after { right: -12px; }
+
+  /* Card */
+  .card {
+    margin-top: 44px;
+    border: 1px solid var(--rule);
+    background:
+      linear-gradient(180deg, rgba(13, 32, 39, 0.6), rgba(8, 21, 25, 0.7));
+    padding: 36px 28px 32px;
+    position: relative;
+  }
+  .card::before, .card::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--gold);
+  }
+  .card::before { top: -7px; left: -7px; border-right: 0; border-bottom: 0; }
+  .card::after { bottom: -7px; right: -7px; border-left: 0; border-top: 0; }
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-align: center;
+    margin: 0 0 24px;
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: var(--bg-deep);
+    border: none;
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.36em;
+    padding: 16px;
+    cursor: pointer;
+    margin-bottom: 22px;
+    text-transform: uppercase;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 24px -10px rgba(201, 169, 97, 0.5);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -8px rgba(230, 201, 125, 0.55);
+  }
+
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--ivory-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    margin: 4px 0 18px;
+  }
+  .or::before, .or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .code-row {
+    display: flex;
+    gap: 10px;
+  }
+  .code-row input {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ivory);
+    padding: 14px 16px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .code-row input::placeholder { color: rgba(184, 173, 142, 0.4); }
+  .code-row input:focus { outline: none; border-color: var(--gold); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    padding: 0 22px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-ghost:hover { background: var(--gold); color: var(--bg-deep); }
+
+  /* Games list */
+  .games-section { margin-top: 56px; }
+  .games-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .games-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    text-align: center;
+    color: var(--ivory-dim);
+    font-size: 0.95rem;
+    margin-bottom: 28px;
+  }
+  .games {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .game {
+    border: 1px solid var(--rule);
+    padding: 18px 20px;
+    background: linear-gradient(180deg, rgba(13, 32, 39, 0.3), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .game:hover { border-color: var(--gold); }
+  .game h3 {
+    font-family: 'Italiana', serif;
+    font-size: 1.5rem;
+    margin: 0;
+    color: var(--ivory);
+    letter-spacing: 0.02em;
+  }
+  .game .num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+  }
+  .game .tag {
+    flex-basis: 100%;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--ivory-dim);
+    margin-top: 8px;
+    font-size: 0.95rem;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 56px;
+    color: var(--ivory-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.55em;
+  }
+  footer .stars { color: var(--gold); margin: 0 10px; }
+
+  /* Theme switcher */
+  .switcher {
+    position: fixed; top: 14px; right: 14px; z-index: 10;
+    background: rgba(8, 21, 25, 0.85);
+    border: 1px solid var(--rule);
+    padding: 6px 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    backdrop-filter: blur(6px);
+  }
+  .switcher a { color: var(--ivory-dim); text-decoration: none; margin-left: 10px; }
+  .switcher a:hover { color: var(--ivory); }
+</style>
+</head>
+<body>
+  <div class="sunburst"></div>
+
+  <nav class="switcher">
+    THEME — SPEAKEASY
+    <a href="/themes/riso.html">RISO</a>
+    <a href="/themes/static.html">STATIC</a>
+    <a href="/themes/dossier.html">DOSSIER</a>
+  </nav>
+
+  <div class="frame">
+    <div class="topbar">
+      <span class="mark">S · S</span>
+      <span class="menu">EST · MMXXVI</span>
+    </div>
+
+    <section class="hero">
+      <div class="pre-title">A PARLOR FOR LIARS</div>
+      <h1 class="title">Smoke<span class="amp">&amp;</span>screen</h1>
+      <p class="tagline">Lie. Bluff. Win.</p>
+      <div class="underline"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">— ENTER —</h2>
+      <button class="btn-primary">Open a Room</button>
+      <div class="or">Or Step Inside</div>
+      <div class="code-row">
+        <input type="text" placeholder="•  •  •  •  •  •" maxlength="6" />
+        <button class="btn-ghost">Knock</button>
+      </div>
+    </section>
+
+    <section class="games-section">
+      <h2 class="games-title">THE PARLOUR GAMES</h2>
+      <p class="games-subtitle">Three on the bill. More to follow.</p>
+      <div class="games">
+        <article class="game">
+          <h3>Secret Hitler</h3>
+          <span class="num">№ I</span>
+          <p class="tag">Fascists in evening dress. One wrong vote and the lights go out.</p>
+        </article>
+        <article class="game">
+          <h3>Wavelength</h3>
+          <span class="num">№ II</span>
+          <p class="tag">Read the room. Land the needle. Don&rsquo;t overshoot.</p>
+        </article>
+        <article class="game">
+          <h3>Impostor</h3>
+          <span class="num">№ III</span>
+          <p class="tag">One of you isn&rsquo;t playing the same game. Find them.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span class="stars">◆</span> MADE WITH SMOKE <span class="stars">◆</span>
+    </footer>
+  </div>
+</body>
+</html>

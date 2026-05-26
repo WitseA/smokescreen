@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Smokescreen — Dossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Special+Elite&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #ede4ce;
+    --paper-shadow: #d6cba9;
+    --ink: #1c1812;
+    --ink-soft: #4a4439;
+    --oxblood: #6b1417;
+    --rust: #a44219;
+    --redacted: #1c1812;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'EB Garamond', serif;
+    color: var(--ink);
+    background: var(--paper);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  /* Paper texture - subtle fibers */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 30% 20%, rgba(106, 90, 50, 0.07) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(80, 60, 30, 0.05) 0%, transparent 60%),
+      repeating-linear-gradient(
+        37deg,
+        transparent 0px,
+        transparent 3px,
+        rgba(80, 60, 30, 0.015) 3px,
+        rgba(80, 60, 30, 0.015) 4px
+      );
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* Paper edge shadow */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(0deg, rgba(0,0,0,0.10), transparent 40%),
+      linear-gradient(180deg, rgba(0,0,0,0.06), transparent 25%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .frame {
+    position: relative;
+    z-index: 3;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px 28px 80px;
+  }
+
+  /* Top classification banner */
+  .banner {
+    text-align: center;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding: 6px 0;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.45em;
+    background: var(--paper);
+  }
+  .banner::before, .banner::after { content: '✕'; margin: 0 14px; color: var(--oxblood); }
+
+  /* Header bureaucracy block */
+  .docket {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 22px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    border-bottom: 1px solid var(--ink-soft);
+    padding-bottom: 14px;
+  }
+  .docket dt {
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    display: inline;
+  }
+  .docket dd { display: inline; margin: 0 0 0 4px; color: var(--ink); }
+  .docket .field { padding: 2px 0; }
+  .docket .field.right { text-align: right; }
+
+  /* Title block */
+  .title-block {
+    text-align: center;
+    padding: 48px 0 24px;
+    position: relative;
+  }
+  .case-no {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.45em;
+    color: var(--oxblood);
+    margin-bottom: 18px;
+  }
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(3.8rem, 13vw, 6rem);
+    line-height: 0.92;
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .title .ampersand {
+    font-style: italic;
+    color: var(--oxblood);
+    font-weight: 400;
+  }
+  .subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: var(--ink-soft);
+    margin: 18px 0 0;
+    letter-spacing: 0.02em;
+  }
+  .subtitle .redact {
+    background: var(--redacted);
+    color: var(--redacted);
+    user-select: none;
+    padding: 0 8px;
+    margin: 0 2px;
+    border-radius: 1px;
+    position: relative;
+    transition: padding 0.4s ease;
+  }
+  .subtitle .redact:hover {
+    color: var(--paper);
+    background: var(--oxblood);
+  }
+
+  /* Stamp */
+  .stamp {
+    position: absolute;
+    top: 6px;
+    right: -8px;
+    transform: rotate(8deg);
+    border: 3px double var(--oxblood);
+    color: var(--oxblood);
+    padding: 6px 14px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.35em;
+    opacity: 0.85;
+  }
+
+  /* Body block: brief */
+  .brief {
+    margin: 38px 0 24px;
+    padding: 0 8px;
+    column-count: 1;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  .brief p { margin: 0 0 12px; }
+  .brief p:first-of-type::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 3.6rem;
+    float: left;
+    line-height: 0.88;
+    margin: 4px 8px 0 0;
+    color: var(--oxblood);
+  }
+
+  /* Action card */
+  .actions {
+    border: 1px solid var(--ink);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 26px,
+        rgba(28,24,18,0.04) 26px,
+        rgba(28,24,18,0.04) 27px
+      ),
+      var(--paper);
+    padding: 22px 22px 20px;
+    margin: 28px 0 0;
+    position: relative;
+  }
+  .actions::before {
+    content: 'FILE → 023 // ACTION';
+    position: absolute;
+    top: -10px;
+    left: 18px;
+    background: var(--paper);
+    padding: 0 8px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: var(--ink-soft);
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 18px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.95rem;
+    letter-spacing: 0.32em;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.2s;
+    margin-bottom: 16px;
+  }
+  .btn-primary:hover { background: var(--oxblood); }
+  .btn-primary::before { content: '▸ '; color: var(--rust); }
+
+  .or {
+    text-align: center;
+    color: var(--ink-soft);
+    font-family: 'Special Elite', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.4em;
+    margin: 10px 0 14px;
+    position: relative;
+  }
+  .or::before, .or::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 30%;
+    height: 1px;
+    background: var(--ink-soft);
+  }
+  .or::before { left: 0; }
+  .or::after { right: 0; }
+
+  .code-row {
+    display: flex;
+    gap: 10px;
+  }
+  .code-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--ink);
+    color: var(--ink);
+    padding: 8px 4px;
+    font-family: 'Special Elite', monospace;
+    font-size: 1.2rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+  }
+  .code-row input::placeholder { color: var(--ink-soft); letter-spacing: 0.45em; }
+  .code-row input:focus { outline: none; border-color: var(--oxblood); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--oxblood);
+    border: 1px solid var(--oxblood);
+    padding: 0 18px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-ghost:hover { background: var(--oxblood); color: var(--paper); }
+
+  /* Subjects list (games) */
+  .subjects {
+    margin-top: 50px;
+  }
+  .subjects-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+  .subjects-head h2 {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+  }
+  .subjects-head .meta {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: var(--ink-soft);
+  }
+  .subjects-sub {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin: 0 0 18px;
+  }
+
+  .subject {
+    border-bottom: 1px dotted var(--ink-soft);
+    padding: 16px 0;
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+  .subject:last-child { border-bottom: none; }
+  .subject .id {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.95rem;
+    color: var(--oxblood);
+    letter-spacing: 0.18em;
+  }
+  .subject h3 {
+    font-family: 'Playfair Display', serif;
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+  }
+  .subject p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-size: 0.98rem;
+  }
+  .subject .right {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+    text-align: right;
+    text-transform: uppercase;
+  }
+  .subject .right .pending {
+    display: block;
+    color: var(--oxblood);
+    margin-top: 2px;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 56px;
+    border-top: 2px solid var(--ink);
+    padding-top: 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.18em;
+    display: flex;
+    justify-content: space-between;
+  }
+  footer .red { color: var(--oxblood); }
+
+  /* Theme switcher */
+  .switcher {
+    position: fixed; top: 14px; right: 14px; z-index: 10;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 6px 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    color: var(--oxblood);
+  }
+  .switcher a { color: var(--ink-soft); text-decoration: none; margin-left: 10px; }
+  .switcher a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+  <nav class="switcher">
+    THEME · DOSSIER
+    <a href="/themes/speakeasy.html">SPEAKEASY</a>
+    <a href="/themes/riso.html">RISO</a>
+    <a href="/themes/static.html">STATIC</a>
+  </nav>
+
+  <div class="frame">
+    <div class="banner">CONFIDENTIAL · EYES ONLY · NO COPIES</div>
+
+    <dl class="docket">
+      <div class="field"><dt>FILE №</dt> <dd>SS-001-26</dd></div>
+      <div class="field right"><dt>FILED</dt> <dd>26 / 05 / 2026</dd></div>
+      <div class="field"><dt>SUBJECT</dt> <dd>Recreational deception</dd></div>
+      <div class="field right"><dt>AUTH.</dt> <dd>Internal</dd></div>
+    </dl>
+
+    <section class="title-block">
+      <div class="case-no">— CASE FILE —</div>
+      <h1 class="title">Smoke<span class="ampersand">&amp;</span>screen</h1>
+      <p class="subtitle">Lie. Bluff. <span class="redact">REDACTED</span>.</p>
+      <div class="stamp">UNRELEASED</div>
+    </section>
+
+    <article class="brief">
+      <p>Players gather under aliases. Each carries a role they cannot disclose. The objective varies by game; the method is constant — say enough to be believed, withhold enough to survive.</p>
+      <p>What follows is the case file. Three games are catalogued; further entries are forthcoming.</p>
+    </article>
+
+    <section class="actions">
+      <button class="btn-primary">OPEN NEW CASE</button>
+      <div class="or">OR</div>
+      <div class="code-row">
+        <input type="text" maxlength="6" placeholder="CASE №" />
+        <button class="btn-ghost">CONSULT</button>
+      </div>
+    </section>
+
+    <section class="subjects">
+      <div class="subjects-head">
+        <h2>Catalogued Games</h2>
+        <span class="meta">III ENTRIES</span>
+      </div>
+      <p class="subjects-sub">Filed in order of complexity.</p>
+
+      <article class="subject">
+        <span class="id">G/01</span>
+        <div>
+          <h3>Secret Hitler</h3>
+          <p>Fascists in disguise. Liberals scrambling. One wrong vote ends it.</p>
+        </div>
+        <div class="right">5 – 10 SEATS<span class="pending">— PENDING —</span></div>
+      </article>
+
+      <article class="subject">
+        <span class="id">G/02</span>
+        <div>
+          <h3>Wavelength</h3>
+          <p>Read the team. Calibrate. Land the needle — or don&rsquo;t.</p>
+        </div>
+        <div class="right">3 – 10 SEATS<span class="pending">— PENDING —</span></div>
+      </article>
+
+      <article class="subject">
+        <span class="id">G/03</span>
+        <div>
+          <h3>Impostor</h3>
+          <p>One of you isn&rsquo;t playing the same game. Identify them.</p>
+        </div>
+        <div class="right">4 – 10 SEATS<span class="pending">— PENDING —</span></div>
+      </article>
+    </section>
+
+    <footer>
+      <span>END OF DOCUMENT</span>
+      <span class="red">DO NOT DISTRIBUTE</span>
+      <span>PG. 01 / 01</span>
+    </footer>
+  </div>
+</body>
+</html>

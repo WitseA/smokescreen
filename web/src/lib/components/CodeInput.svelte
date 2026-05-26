@@ -3,7 +3,7 @@
 
   export let value = '';
   export let length = 6;
-  export let placeholder = '______';
+  export let placeholder = '------';
 
   const dispatch = createEventDispatcher<{ complete: { value: string }; change: { value: string } }>();
   const ALPHABET = /^[A-HJ-NP-Z2-9]*$/;
@@ -43,29 +43,41 @@
 
 <style>
   .code {
-    background: var(--bg-elev);
-    border: 1px solid var(--smoke);
-    color: var(--text);
-    padding: 14px 18px;
-    border-radius: var(--radius);
-    font-family: 'JetBrains Mono', 'Menlo', monospace;
-    font-size: 1.4rem;
-    letter-spacing: 0.4em;
-    text-align: center;
     width: 100%;
-    min-height: 48px;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    background: var(--paper-warm);
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    padding: 14px 12px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 1.25rem;
+    letter-spacing: 0.32em;
+    text-align: center;
     text-transform: uppercase;
+    min-height: 52px;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: background 0.15s, box-shadow 0.12s, transform 0.12s;
   }
 
   .code::placeholder {
-    color: var(--text-mute);
-    letter-spacing: 0.4em;
+    color: rgba(24, 22, 18, 0.3);
+    letter-spacing: 0.32em;
   }
 
   .code:focus {
     outline: none;
-    border-color: var(--ember);
-    box-shadow: 0 0 0 4px var(--ember-soft);
+    background: var(--riso-yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  @media (min-width: 500px) {
+    .code {
+      font-size: 1.5rem;
+      letter-spacing: 0.45em;
+      padding: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .code::placeholder { letter-spacing: 0.45em; }
   }
 </style>
